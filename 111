@@ -1,0 +1,17 @@
+FROM nginx:mainline AS builder
+
+# указываем модули которые нужно собрать
+ARG ENABLED_MODULES="ndk lua" 
+
+# копируем  скрипт сборки модулей
+COPY --from=nginx/docker-nginx:latest /modules /modules 
+RUN /modules/build_module.sh
+
+# сборка готового образа
+FROM nginx:mainline
+
+# копируем собранные модули из этапа сборки
+COPY --from=builder /usr/lib/nginx/modules/ /usr/lib/nginx/modules/
+
+# Копируем ваш конфигурационный файл внутрь образа
+COPY nginx.conf /etc/nginx/nginx.conf

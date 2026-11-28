@@ -1,0 +1,7 @@
+FROM nginx:1.31.9
+COPY packages/*.deb /tmp/
+RUN apt-get update \
+    && apt-get install -y --no-install-suggests --no-install-recommends \
+        /tmp/nginx-module-ndk_*.deb /tmp/nginx-module-lua_*.deb \
+    && rm -rf /var/lib/apt/lists /tmp/*.deb
+COPY nginx.conf /etc/nginx/nginx.conf
